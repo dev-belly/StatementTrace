@@ -135,6 +135,20 @@ def check_explorer(execute, navigate, base):
         "new URLSearchParams(location.search).get('period') === '2023'",
         "Changing the fiscal year did not query the selected period",
     )
+    execute("history.back()")
+    expect(
+        "document.getElementById('status').dataset.state === 'ready' && "
+        "document.getElementById('status').textContent.includes('GOOGL · FY2024') && "
+        "document.getElementById('period').value === '2024'",
+        "Back did not restore the previous fiscal year",
+    )
+    execute("history.forward()")
+    expect(
+        "document.getElementById('status').dataset.state === 'ready' && "
+        "document.getElementById('status').textContent.includes('GOOGL · FY2023') && "
+        "document.getElementById('period').value === '2023'",
+        "Forward did not restore the selected fiscal year",
+    )
     execute(
         """
 const originalFetch = window.fetch;
@@ -189,6 +203,16 @@ def check_public_explorer(execute, navigate, base):
         "document.querySelectorAll('#facts a').length === 0 && "
         "new URLSearchParams(location.search).get('as_of') === '2025-02-04' && "
         "document.documentElement.scrollWidth <= innerWidth"
+    )
+    execute("history.back()")
+    expect(
+        "document.querySelector('[data-metric=free_cash_flow] strong')?.textContent === '72,764,000,000' && "
+        "document.getElementById('cutoff-select').value === '2025-02-05'"
+    )
+    execute("history.forward()")
+    expect(
+        "document.querySelector('[data-metric=free_cash_flow] strong')?.textContent === '缺失' && "
+        "document.getElementById('cutoff-select').value === '2025-02-04'"
     )
     navigate(execute("return location.href"))
     expect("document.querySelector('[data-metric=free_cash_flow] strong')?.textContent === '缺失'")
