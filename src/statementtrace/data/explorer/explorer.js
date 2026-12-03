@@ -132,12 +132,14 @@ function fillPeriods(preferred) {
   periodSelect.disabled = periods.length === 0;
 }
 
-function rememberSelection(symbol, period) {
+function rememberSelection(symbol, period, navigation) {
   const url = new URL(window.location.href);
   url.searchParams.set("symbol", symbol);
   url.searchParams.set("period", period);
   if (published) url.searchParams.set("as_of", snapshot.as_of);
-  window.history.replaceState(null, "", url);
+  if (url.href === window.location.href) return;
+  if (navigation === "push") window.history.pushState(window.history.state, "", url);
+  else window.history.replaceState(window.history.state, "", url);
 }
 
 function filingCell(fact) {
@@ -235,7 +237,7 @@ function renderMetrics(amounts) {
   cards.replaceChildren(...buttons);
 }
 
-async function showSelection() {
+async function showSelection(navigation = "replace") {
   const controller = begin("正在查询财报…");
   const { value: symbol } = companySelect;
   const { value: period } = periodSelect;
@@ -244,7 +246,7 @@ async function showSelection() {
     return;
   }
   try {
-    rememberSelection(symbol, period);
+    rememberSelection(symbol, period, navigation);
     const { row, sourceRows } = await loadSelection(symbol, period, controller.signal);
     if (activeRequest !== controller) return;
     if (!row) {
@@ -265,7 +267,7 @@ async function showSelection() {
   }
 }
 
-async function initialize(preferredCutoff) {
+async function initialize(preferredCutoff, navigation = "replace") {
   const controller = begin("正在读取数据快照…");
   const params = new URLSearchParams(window.location.search);
   companySelect.disabled = true;
@@ -302,7 +304,7 @@ async function initialize(preferredCutoff) {
     companySelect.value = (match ?? issuers[0]).symbol;
     companySelect.disabled = false;
     fillPeriods(match ? params.get("period") : null);
-    await showSelection();
+    await showSelection(navigation);
   } catch (error) {
     if (activeRequest !== controller) return;
     if (error.message === "Snapshot mismatch") showSnapshotMismatch();
@@ -312,10 +314,11 @@ async function initialize(preferredCutoff) {
 
 companySelect.addEventListener("change", () => {
   fillPeriods(periodSelect.value);
-  void showSelection();
+  void showSelection("push");
 });
-periodSelect.addEventListener("change", showSelection);
-cutoffSelect.addEventListener("change", () => void initialize(cutoffSelect.value));
+periodSelect.addEventListener("change", () => void showSelection("push"));
+cutoffSelect.addEventListener("change", () => void initialize(cutoffSelect.value, "push"));
+window.addEventListener("popstate", () => void initialize());
 allFacts.addEventListener("click", () => {
   showFacts();
   byId("evidence-heading").focus();

@@ -16,7 +16,8 @@ class ApiProcessCleanupTests(unittest.TestCase):
     def test_launcher_descendants_release_server_log(self):
         child_code = (
             "import os,sys,time; from pathlib import Path; "
-            "Path(sys.argv[1]).write_text(str(os.getpid()),encoding='ascii'); time.sleep(60)"
+            "ready = Path(sys.argv[1]); pending = ready.with_suffix('.tmp'); "
+            "pending.write_text(str(os.getpid()),encoding='ascii'); pending.replace(ready); time.sleep(60)"
         )
         parent_code = (
             "import subprocess,sys,time; "
