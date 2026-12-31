@@ -1,32 +1,34 @@
 # StatementTrace
 
-[English](README.md) · [中文项目说明](README.zh-CN.md) · [中文研究报告](https://dev-belly.github.io/StatementTrace/cashflow/zh/)
+[中文说明](README.zh-CN.md) · [Research report](https://dev-belly.github.io/StatementTrace/cashflow/) · [Run the API](docs/API.zh-CN.md#三分钟运行) · [CI](https://github.com/dev-belly/StatementTrace/actions/workflows/ci.yml)
 
-[Open the financial explorer](https://dev-belly.github.io/StatementTrace/explorer/). Select an issuer, fiscal year and filing cutoff, then select an amount to inspect the SEC records. At the earlier cutoff, the packet shows Alphabet's amounts as missing. [Run the explorer with the local FastAPI service](docs/API.zh-CN.md#三分钟运行).
+**What could an analyst have known about Alphabet's FY2024 cash flow on February 4?**
 
-**Completed operating-cash-flow drill-down:** [Profit-to-CFO research](https://dev-belly.github.io/StatementTrace/cashflow/profit-bridge/en/) reconciles all six issuer-years and separates tax payments, acquisition-related spending and finance leases. Preserve 116 selected values and 8 explicit missing fields; Python/SQLite check 144 exact fields. [Method, sources and replay](docs/PROFIT_BRIDGE.zh-CN.md).
+Open the same company and year at two filing cutoffs. Both links load a static snapshot in the browser.
 
-[![CI](https://github.com/dev-belly/StatementTrace/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-belly/StatementTrace/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
-![Runtime](https://img.shields.io/badge/runtime-standard_library-128a82)
-![Optional warehouse](https://img.shields.io/badge/optional-Polars_%2B_DuckDB_%2B_dbt-1d634b)
+- [February 4, 2025 · Missing](https://dev-belly.github.io/StatementTrace/explorer/?symbol=GOOGL&period=2024&as_of=2025-02-04) — The packet contains no eligible filing for Alphabet yet. The API returns `null` for unavailable amounts.
+- [February 5, 2025 · $72.764 billion](https://dev-belly.github.io/StatementTrace/explorer/?symbol=GOOGL&period=2024&as_of=2025-02-05) — Select free cash flow to trace **$125.299B** in operating cash flow and **$52.535B** in cash capital expenditures back to the 10-K.
 
-**From public filings to an inspectable financial research conclusion.**
+[Source rows](examples/cashflow/source_facts.csv) · [SQL calculation](src/statementtrace/data/cashflow_compare.sql) · [Python implementation](src/statementtrace/cashflow.py) · [API tests for missing and zero amounts](tests/test_api.py)
 
-**Profit grows. Does cash follow?** The new historical study compares Apple,
-Microsoft and Alphabet across FY2023–FY2024 using 24 curated filing facts.
-Alphabet's net income grew **35.67%**, while free cash flow grew **4.70%**;
-the cash-flow bridge explains the difference in operating cash flow and cash capex.
+## Where did the increase in cash go?
 
-[Read the research report](https://dev-belly.github.io/StatementTrace/cashflow/) ·
-[中文研究简报](docs/CASHFLOW_STUDY.zh-CN.md) ·
-[24 source facts](examples/cashflow/source_facts.csv) ·
-[Python implementation](src/statementtrace/cashflow.py) ·
-[SQL comparison](src/statementtrace/data/cashflow_compare.sql)
+Alphabet's net income rose **35.67%** year over year. Free cash flow grew **4.70%**.
+Operating cash flow rose $23.553B, but cash capital expenditures rose $20.284B,
+leaving a $3.269B increase in free cash flow.
 
-Historical filed-date cutoff: **2025-02-05**. The issuers' fiscal windows differ;
-Apple's FY2023 has 53 weeks. Compare each issuer with its own prior year.
-FCF here means CFO minus cash capex, excluding acquisitions and noncash additions.
+The [study](https://dev-belly.github.io/StatementTrace/cashflow/) uses 24 curated facts for Apple, Microsoft and Alphabet
+across FY2023–FY2024. Each company is compared with its own prior year. Apple's FY2023 had
+53 weeks. The calculation deducts cash capital expenditures from operating cash flow
+and excludes acquisitions and noncash additions.
+
+The [profit-to-cash report](https://dev-belly.github.io/StatementTrace/cashflow/profit-bridge/en/) reconciles
+all six company-years and separates tax payments, acquisitions and finance leases.
+[Method and checks](docs/PROFIT_BRIDGE.zh-CN.md) · [中文报告](https://dev-belly.github.io/StatementTrace/cashflow/zh/)
+
+## Reproduce the comparison
+
+From the repository root with Python 3.11 or later, use a fresh output directory.
 
 ```bash
 python -m pip install -e .
