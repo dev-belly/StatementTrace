@@ -1,12 +1,17 @@
-# StatementTrace｜把利润增长拆回现金流
+# StatementTrace｜从财报追到自由现金流
 
-[English](README.md) · [直接读中文报告](https://dev-belly.github.io/StatementTrace/cashflow/zh/) · [研究解释](docs/CASHFLOW_STUDY.zh-CN.md)
+[English](README.md) · [中文报告](https://dev-belly.github.io/StatementTrace/cashflow/zh/) · [本地运行 FastAPI](docs/API.zh-CN.md#三分钟运行) · [研究方法](docs/CASHFLOW_STUDY.zh-CN.md)
 
-[打开在线财报浏览器](https://dev-belly.github.io/StatementTrace/explorer/)。切换公司、财年和申报截止日，点击金额跳到对应申报。把 Alphabet 的截止日从 2025-02-05 切到 2025-02-04，可以看到缺失金额如何显示。[本地 FastAPI 运行指南](docs/API.zh-CN.md#三分钟运行)。
+**同一家公司、同一财年，为什么前一天还查不到自由现金流？**
 
-**已补完经营现金流拆解：** [净利润到 CFO 的逐项研究](https://dev-belly.github.io/StatementTrace/cashflow/profit-bridge/)保留六个年度的调节行、税费与现金支付、收购支出及融资租赁边界。116 个选中值、8 个明确缺失；Python / SQLite 精确核对 144 个字段。[研究说明与复现](docs/PROFIT_BRIDGE.zh-CN.md)。
+两次查询都选中 Alphabet 的 2024 财年，在线浏览器读取同一组静态申报资料。只改申报截止日就能看到区别。
 
-**利润涨了，扣除资本开支后，现金也增长了吗？**
+- [2025 年 2 月 4 日 · 缺失](https://dev-belly.github.io/StatementTrace/explorer/?symbol=GOOGL&period=2024&as_of=2025-02-04)。样本中的年报尚未申报。接口用 `null` 表示缺失，金额为零时才返回 `"0"`。
+- [2025 年 2 月 5 日 · 727.64 亿美元](https://dev-belly.github.io/StatementTrace/explorer/?symbol=GOOGL&period=2024&as_of=2025-02-05)。点击自由现金流，核对年报中的两项金额。经营现金流 1,252.99 亿美元减去现金资本开支 525.35 亿美元，正好得到这个数。
+
+[原始金额](examples/cashflow/source_facts.csv) · [SQL 计算](src/statementtrace/data/cashflow_compare.sql) · [缺失值与零值测试](tests/test_api.py)
+
+## 利润增长后，现金去了哪里？
 
 从 Apple、Microsoft、Alphabet 的公开年报中整理 24 条事实，比较 2023–2024 财年的六个公司年度。每个结果都可以追到原始申报、准确财年区间、计算公式与 SQL。
 
@@ -16,9 +21,11 @@
 | Alphabet | 35.67% | 4.70% |
 | Microsoft | 21.80% | 24.54% |
 
-以 Alphabet 为例：经营现金流增加 235.53 亿美元，但现金资本开支增加 202.84 亿美元，自由现金流只增加 32.69 亿美元。报告把这两个贡献逐项拆开。
+以 Alphabet 为例，经营现金流增加 235.53 亿美元，但现金资本开支增加 202.84 亿美元，自由现金流只增加 32.69 亿美元。报告把这两个贡献逐项拆开。
 
-这是申报日截止 **2025-02-05** 的历史案例；三家公司的财年窗口不同，Apple 的 2023 财年有 53 周。同比按各自实际财年计算，没有周数标准化。统一口径为 **FCF = CFO − 现金资本开支**。
+本研究的申报截止日为 **2025-02-05**。三家公司的财年窗口不同，Apple 的 2023 财年有 53 周。同比按各自实际财年计算，没有周数标准化。统一口径为 **FCF = CFO − 现金资本开支**。
+
+[从净利润到经营现金流](https://dev-belly.github.io/StatementTrace/cashflow/profit-bridge/)逐项核对这六个公司年度，单列税款、收购支出和融资租赁。[数据与复现说明](docs/PROFIT_BRIDGE.zh-CN.md)
 
 ## 先生成一份能核验的中文报告
 
